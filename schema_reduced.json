@@ -1,0 +1,53 @@
+{
+    "alliances": {
+        "blue": [
+            {
+                "team_key": "frc3950",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            },
+            {
+                "team_key": "frc8595",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            },
+            {
+                "team_key": "frc884",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            }
+        ],
+        "red": [
+            {
+                "team_key": "frc1468",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            },
+            {
+                "team_key": "frc1554",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            },
+            {
+                "team_key": "frc1546",
+                "xs": [
+                ],
+                "ys": [
+                ]
+            }
+        ]
+    },
+    "key": "2024nyli2_qm54",
+    "times": [
+    ]
+}
