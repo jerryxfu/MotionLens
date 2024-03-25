@@ -13,6 +13,26 @@ def on_segment(A, B, C):
     return min(A[0], B[0]) <= C[0] <= max(A[0], B[0]) and min(A[1], B[1]) <= C[1] <= max(A[1], B[1])
 
 
+def point_in_triangle(P, A, B, C):
+    """
+    Checks whether a point P is inside the triangle ABC.
+    """
+    # Compute the directions
+    d1 = direction(A, B, P)
+    d2 = direction(B, C, P)
+    d3 = direction(C, A, P)
+
+    # Check if the point lies on the same side of each line
+    if (d1 >= 0 and d2 >= 0 and d3 >= 0) or (d1 <= 0 and d2 <= 0 and d3 <= 0):
+        return True
+
+    # Special case: Check if the point lies on any of the lines
+    if on_segment(A, B, P) or on_segment(B, C, P) or on_segment(C, A, P):
+        return True
+
+    return False
+
+
 def line_segments_intersect(A, B, C, D):
     """
     Checks whether the line segment AB intersects with the line segment CD.
@@ -57,15 +77,5 @@ def line_intersects_triangle(robot_path, triangle):
             intersect_count += 1
         # If the line segment intersects with at least two sides, return True
         if intersect_count >= 2:
-            return True
-    return False
-
-
-def line_intersects_any_triangle(robot_path, triangles):
-    """
-    Checks whether a line intersects with any triangle in a list of triangles.
-    """
-    for triangle in triangles:
-        if line_intersects_triangle(robot_path, triangle):
             return True
     return False

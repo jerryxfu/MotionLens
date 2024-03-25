@@ -2,12 +2,12 @@ import os
 import matplotlib.pyplot as plt
 from matplotlib import image as mpimg
 
-from io_helper import get_robot_paths
+from io_helper import get_robot_path
 
 file_name = "nyli2_qm1"
 
 # Get the robot paths
-robot_paths = get_robot_paths(file_name)
+robot_paths = get_robot_path(file_name)
 
 # Create a new figure
 plt.figure(figsize=(22, 12))

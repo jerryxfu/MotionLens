@@ -2,14 +2,14 @@ import json
 import numpy as np
 
 
-def get_robot_paths(file_name):
+def get_robot_path(file_name, team_identifier=None):
     # Load the data
     with open("./input/" + file_name + ".json", "r") as f:
         response_data = json.load(f)
 
-    robot_paths = {}
+    robot_paths = []
+    team_keys = []
 
-    # For each robot
     for alliance in response_data["alliances"]:
         for robot in response_data["alliances"][alliance]:
             # Get the xs and ys arrays
@@ -19,7 +19,19 @@ def get_robot_paths(file_name):
             # Combine xs and ys into a list of tuples
             path = list(zip(xs, ys))
 
-            # Add the path to the dictionary
-            robot_paths[robot["team_key"]] = path
+            # Add the path to the list
+            robot_paths.append(path)
+            team_keys.append(robot["team_key"])
 
-    return robot_paths
+    # If a team identifier is provided
+    if team_identifier is not None:
+        # If the team identifier is an integer, use it as an index
+        if isinstance(team_identifier, int):
+            return {team_keys[team_identifier]: robot_paths[team_identifier]}
+        # If the team identifier is a string, use it as a team name
+        elif isinstance(team_identifier, str):
+            index = team_keys.index(team_identifier)
+            return {team_keys[index]: robot_paths[index]}
+
+    # If no team identifier is provided, return all paths
+    return dict(zip(team_keys, robot_paths))
