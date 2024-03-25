@@ -3,25 +3,23 @@ import json
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm, LinearSegmentedColormap
-from scipy.ndimage import gaussian_filter
 import matplotlib.image as mpimg
+from scipy.ndimage import gaussian_filter
 
-dataIn = "nyli2_qm1"
+file_name = "nyli2_qm1"
 
 # Load the data
-with open("./input/" + dataIn + ".json", "r") as f:
+with open("./input/" + file_name + ".json", "r") as f:
     response_data = json.load(f)
 
 # Calculate the number of robots
 num_robots = sum([len(response_data["alliances"][alliance]) for alliance in response_data["alliances"]])
 
 # Create a grid of subplots with larger size
-fig, axs = plt.subplots(nrows=int(np.ceil(num_robots / 2)), ncols=2, figsize=(22, 8 * np.ceil(num_robots / 2)))
+fig, axs = plt.subplots(nrows=int(np.ceil(num_robots / 2)), ncols=2, figsize=(22, 6 * np.ceil(num_robots / 2)))
 
-# Flatten the array of axes
 axs = axs.flatten()
 
-# Create a custom colormap
 cmap = LinearSegmentedColormap.from_list("mycmap", ["green", "yellow", "red"])
 
 # For each robot
@@ -42,7 +40,7 @@ for alliance in response_data["alliances"]:
         # heatmap = gaussian_filter(heatmap, sigma=0.15)
 
         # Apply a threshold to the heatmap data
-        # threshold = np.percentile(heatmap, 95)  # Adjust this value as needed
+        # threshold = np.percentile(heatmap, 95)
         # heatmap[heatmap < threshold] = 0
 
         # Load the background image
@@ -67,11 +65,10 @@ for j in range(i, len(axs)):
 
 # Create a colorbar for the entire figure
 cbar = fig.colorbar(im, ax=axs.ravel().tolist(), label="Frequency", orientation="horizontal")
-cbar.ax.set_position([0.1, 0.1, 0.8, 0.04])  # Adjust the position of the colorbar
+cbar.ax.set_position([0.1, 0.1, 0.8, 0.04])
 
-# Save the plot
 output_dir = "./output"
-os.makedirs(output_dir, exist_ok=True)  # Ensure the directory exists
-plt.savefig(os.path.join(output_dir, "heatmaps_" + dataIn + ".png"))
+os.makedirs(output_dir, exist_ok=True)
+plt.savefig(os.path.join(output_dir, "heatmaps_" + file_name + ".png"))
 
 plt.show()

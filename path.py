@@ -1,42 +1,36 @@
 import os
 import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
-import numpy as np
-import json
+from matplotlib import image as mpimg
 
-dataIn = "nyli2_qm1"
+from io_helper import get_robot_paths
 
-# Load the data
-with open("./input/" + dataIn + ".json", "r") as f:
-    response_data = json.load(f)
+file_name = "nyli2_qm1"
 
-# Load the background image
-bg_img = mpimg.imread("./2024_field.png")
+# Get the robot paths
+robot_paths = get_robot_paths(file_name)
 
 # Create a new figure
 plt.figure(figsize=(22, 12))
 
 # Plot the background image
-plt.imshow(bg_img, extent=[0, 54, 0, 27])
+plt.imshow(mpimg.imread("./2024_field.png"), extent=[0, 54, 0, 27])
 
-# For each robot
-for alliance in response_data["alliances"]:
-    for robot in response_data["alliances"][alliance]:
-        # Get the xs and ys arrays
-        xs = np.array(robot["xs"])
-        ys = np.array(robot["ys"])
+# For each robot path
+for team_key, path in robot_paths.items():
+    # Unzip the path into xs and ys
+    xs, ys = zip(*path)
 
-        # Plot the robot's path
-        plt.plot(xs, ys, marker="o")
+    # Plot the robot's path
+    plt.plot(xs, ys, marker="o", label=team_key)
 
-# Set the title and labels
 plt.title("Robot Paths")
 plt.xlabel("x (ft)")
 plt.ylabel("y (ft)")
 
-# Save the plot
+plt.legend()
+
 output_dir = "./output"
-os.makedirs(output_dir, exist_ok=True)  # Ensure the directory exists
-plt.savefig(os.path.join(output_dir, "paths_" + dataIn + ".png"))
+os.makedirs(output_dir, exist_ok=True)
+plt.savefig(os.path.join(output_dir, "paths_" + file_name + ".png"))
 
 plt.show()
