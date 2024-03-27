@@ -2,7 +2,7 @@ import json
 import numpy as np
 
 
-def get_robot_path(file_name, team_identifier=None):
+def get_robot_path(file_name, robot_identifier=None):
     # Load the data
     with open("./input/" + file_name + ".json", "r") as f:
         response_data = json.load(f)
@@ -22,15 +22,16 @@ def get_robot_path(file_name, team_identifier=None):
             # Add the path to the list
             robot_paths.append(path)
             team_keys.append(robot["team_key"])
+            print("get_robot_path:", robot["team_key"])
 
     # If a team identifier is provided
-    if team_identifier is not None:
+    if robot_identifier is not None:
         # If the team identifier is an integer, use it as an index
-        if isinstance(team_identifier, int):
-            return {team_keys[team_identifier]: robot_paths[team_identifier]}
+        if isinstance(robot_identifier, int):
+            return {team_keys[robot_identifier]: robot_paths[robot_identifier]}
         # If the team identifier is a string, use it as a team name
-        elif isinstance(team_identifier, str):
-            index = team_keys.index(team_identifier)
+        elif isinstance(robot_identifier, str):
+            index = team_keys.index(robot_identifier)
             return {team_keys[index]: robot_paths[index]}
 
     # If no team identifier is provided, return all paths
