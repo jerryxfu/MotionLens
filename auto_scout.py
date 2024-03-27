@@ -2,22 +2,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import image as mpimg
 
-from io_helper import get_robot_path
+from io_helper import get_robot_path, savefig
 from math_helper import point_in_triangle
 
 cc = {
     "BLUE": "\033[94m",
     "CYAN": "\033[96m",
     "GREEN": "\033[92m",
-    "WARNING": "\033[93m",
-    "FAIL": "\033[91m",
+    "YELLOW": "\033[93m",
+    "RED": "\033[91m",
+    "FUCHSIA": "\033[95m",
     "GRAY": "\033[90m",
     "ENDC": "\033[0m",
 }
-
-# Global figure and axis
-fig, ax = plt.subplots(figsize=(22, 12))
-ax.imshow(mpimg.imread("./2024_field.png"), extent=[0, 54, 0, 27])
 
 """
 Note: The field image is 54 ft x 27 ft. The origin (0, 0) is at the bottom left corner.
@@ -25,7 +22,7 @@ The position of the robot is updated every 0.1 seconds.
 """
 
 
-def draw_paths(path, label):
+def draw_paths(path, label, color="lime"):
     """
     Draws a robot's path on the plot.
     """
@@ -33,12 +30,12 @@ def draw_paths(path, label):
     xs, ys = zip(*path)
 
     # Plot the robot's path
-    ax.plot(xs, ys, marker="o", label=label)
+    ax.plot(xs, ys, marker="o", label=label, color=color)
 
     ax.legend()
 
 
-def add_markers(ax, points, marker="D", color="lime", markersize=12):
+def add_markers(ax, points, marker="D", color="fuchsia", markersize=12):
     for point in points:
         ax.plot(*point, marker=marker, color=color, markersize=markersize)
 
@@ -53,7 +50,7 @@ def did_pass_under_stage(path):
     ]
 
     for triangle in triangles:
-        add_markers(ax, triangle, marker="D", color="lime", markersize=12)
+        add_markers(ax, triangle, marker="D", color="fuchsia", markersize=12)
 
     for triangle in triangles:
         points_inside = 0
@@ -76,7 +73,7 @@ def get_speeds(path):
 
         time = 0.1  # Always 0.1 seconds between two points
         speed = np.round(distance / time, 2)
-        print(f"{cc['GRAY']}{i / 10}s ({cc['FAIL']}{x2}{cc['GRAY']}, {cc['BLUE']}{y2}{cc['GRAY']}): {cc['CYAN']}{speed} {cc['GRAY']}ft/s{cc['ENDC']}")
+        # print(f"{cc['GRAY']}{i / 10}s ({cc['RED']}{x2}{cc['GRAY']}, {cc['BLUE']}{y2}{cc['GRAY']}): {cc['CYAN']}{speed} ft/s{cc['ENDC']}")
 
         speeds.append(speed)
 
@@ -114,9 +111,9 @@ def get_top_speed(path):
 
     # Calculate the mean and standard deviation of the speeds
     mean_speed = np.mean(speeds)
-    print(f"{cc['GRAY']}mean speed: {mean_speed} ft/s{cc['ENDC']}")
+    # print(f"{cc['GRAY']}mean speed: {mean_speed} ft/s{cc['ENDC']}")
     std_dev_speed = np.std(speeds)
-    print(f"{cc['GRAY']}std dev speed: {std_dev_speed} ft/s{cc['ENDC']}")
+    # print(f"{cc['GRAY']}std dev speed: {std_dev_speed} ft/s{cc['ENDC']}")
 
     # Number of standard deviations to consider
     num_std_dev = 2  # TUNABLE: the higher the number, the higher the threshold
@@ -150,10 +147,10 @@ def guesstimate_swerve_type(top_speed):
         20.6  # L4
     ]
 
-    drag_compensation_guesstimate = 0  # TUNABLE: the higher the number, the higher the free speed
+    compensation_multiplier = 1  # TUNABLE: the higher the number, the higher the free speed
 
     # Calculate the free speed with the drag guesstimate
-    guesstimated_free_speed = np.round(top_speed / (1 - drag_compensation_guesstimate), 2)
+    guesstimated_free_speed = np.round(top_speed * compensation_multiplier, 2)
 
     if guesstimated_free_speed > free_speeds[-1] + 1:
         return -1, guesstimated_free_speed
@@ -165,34 +162,48 @@ def guesstimate_swerve_type(top_speed):
     return swerve_type + 1, guesstimated_free_speed
 
 
-# Get the robot path
-path_dict = get_robot_path("nyli2_qm1", 2)
+def get_active_time_in_motion(path):
+    return
 
+
+MATCH_CODE = "nyli2_qm1"
+
+# Get the robot path
+path_dict = get_robot_path(MATCH_CODE)
 # Extract the team name and path from the dictionary
-team_name, path = list(path_dict.items())[0]
-draw_paths(path, team_name)
+TEAM_NAME, path = list(path_dict.items())[0]
 
 """
 SCOUTING FUNCTIONS CALLS
 """
 
 print("Calculating scouting data...")
-can_pass_under_stage = did_pass_under_stage(path)
-top_speed, threshold = get_top_speed(path)
-swerve_type_guesstimate, guesstimated_free_speed = guesstimate_swerve_type(top_speed)
 
-print("--------------------")
+for TEAM_NAME, path in path_dict.items():
+    # Global figure and axis
+    fig, ax = plt.subplots(figsize=(22, 12))
+    ax.imshow(mpimg.imread("./2024_field.png"), extent=[0, 54, 0, 27])
+    draw_paths(path, TEAM_NAME.upper())
 
-print(f"Here's the scouting data for {cc['FAIL']}{team_name}{cc['ENDC']}:")
-print(f"- Can pass under stage: {cc['GREEN' if can_pass_under_stage else 'FAIL']}{can_pass_under_stage}{cc['ENDC']}")
-print(f"- Filtered (<= {threshold}) top speed: {cc['CYAN']}{top_speed} {cc['GRAY']}ft/s{cc['ENDC']}")
-if swerve_type_guesstimate < 0:
-    print(f"- {cc['WARNING']}/!\\{cc['ENDC']} Swerve type guesstimate: {cc['WARNING']}Speed too high, possible error{cc['ENDC']}")
-print(f"- Swerve type guesstimate: {cc['WARNING']}L{swerve_type_guesstimate}-like" + cc["ENDC"])
-print(f"  - Guesstimated free speed: {cc['CYAN']}{guesstimated_free_speed} {cc['GRAY']}ft/s{cc['ENDC']}")
+    print("========================================")
 
-# Show the plot
-ax.set_title("AutoScout")
-ax.set_xlabel("x (ft)")
-ax.set_ylabel("y (ft)")
-plt.show()
+    can_pass_under_stage = did_pass_under_stage(path)
+    top_speed, threshold = get_top_speed(path)
+    swerve_type_guesstimate, guesstimated_free_speed = guesstimate_swerve_type(top_speed)
+
+    print(f"Here's the scouting data for {cc['FUCHSIA']}{TEAM_NAME.upper()}{cc['ENDC']}:")
+    print(f"- Can pass under stage: {cc['GREEN' if can_pass_under_stage else 'RED']}{can_pass_under_stage}{cc['ENDC']}")
+    print(f"- Filtered ({cc['GRAY']}<= {threshold}{cc['ENDC']}) top speed: {cc['CYAN']}{top_speed} ft/s{cc['ENDC']}")
+    if swerve_type_guesstimate < 0:
+        print(f"- {cc['YELLOW']}/!\\{cc['ENDC']} Swerve type guesstimate: {cc['YELLOW']}Speed too high, possible error{cc['ENDC']}")
+    print(f"- Swerve type guesstimate: {cc['YELLOW']}L{swerve_type_guesstimate}-like" + cc["ENDC"])
+    print(f"  - Guesstimated free speed: {cc['CYAN']}{guesstimated_free_speed} ft/s{cc['ENDC']}")
+
+    # Show the plot
+    ax.set_title(f"AutoScout for {MATCH_CODE.upper()}")
+    ax.set_xlabel("x (ft)")
+    ax.set_ylabel("y (ft)")
+
+    savefig(f"scout-{TEAM_NAME}-{MATCH_CODE}", fig, "autoscout/" + TEAM_NAME)
+    plt.show()
+    plt.clf()

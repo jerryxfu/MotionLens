@@ -2,7 +2,7 @@ import os
 import matplotlib.pyplot as plt
 from matplotlib import image as mpimg
 
-from io_helper import get_robot_path
+from io_helper import get_robot_path, savefig
 
 file_name = "nyli2_qm1"
 
@@ -21,7 +21,7 @@ for team_key, path in robot_paths.items():
     xs, ys = zip(*path)
 
     # Plot the robot's path
-    plt.plot(xs, ys, marker="o", label=team_key)
+    plt.plot(xs, ys, marker="o", label=team_key.upper())
 
 plt.title("Robot Paths")
 plt.xlabel("x (ft)")
@@ -29,8 +29,5 @@ plt.ylabel("y (ft)")
 
 plt.legend()
 
-output_dir = "./output"
-os.makedirs(output_dir, exist_ok=True)
-plt.savefig(os.path.join(output_dir, "paths_" + file_name + ".png"))
-
+savefig(file_name, plt)
 plt.show()
