@@ -1,13 +1,13 @@
-import os
 import matplotlib.pyplot as plt
 from matplotlib import image as mpimg
 
-from io_helper import get_robot_path, savefig
+from motionlens.io.robot import get_robot
+from motionlens.io.plot import save_plot
 
 file_name = "nyli2_qm1"
 
 # Get the robot paths
-robot_paths = get_robot_path(file_name)
+robot_paths = get_robot(file_name)
 
 # Create a new figure
 plt.figure(figsize=(22, 12))
@@ -29,5 +29,5 @@ plt.ylabel("y (ft)")
 
 plt.legend()
 
-savefig(file_name, plt)
+save_plot(file_name, plt)
 plt.show()
