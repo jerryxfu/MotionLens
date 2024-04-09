@@ -5,7 +5,7 @@ import numpy as np
 
 def get_robot(file_name, robot_identifier=None):
     # Load the data
-    with open("./input/" + file_name + ".json", "r") as f:
+    with open("../../input/" + file_name + ".json", "r") as f:
         response_data = json.load(f)
 
     robot_paths = []

@@ -168,6 +168,7 @@ def get_active_time_in_motion(path):
 if __name__ == "__main__":
     from motionlens.io.robot import get_robot
     from motionlens.io.plot import save_plot
+
     MATCH_CODE = "nyli2_qm1"
 
     # Get the robot path
@@ -184,7 +185,7 @@ if __name__ == "__main__":
     for TEAM_NAME, path in path_dict.items():
         # Global figure and axis
         fig, ax = plt.subplots(figsize=(22, 12))
-        ax.imshow(mpimg.imread("./2024_field.png"), extent=[0, 54, 0, 27])
+        ax.imshow(mpimg.imread("../assets/2024_field.png"), extent=[0, 54, 0, 27])
         draw_paths(path, TEAM_NAME.upper())
 
         print("========================================")
