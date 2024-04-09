@@ -2,8 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import image as mpimg
 
-from io_helper import get_robot_path, savefig
-from math_helper import point_in_triangle
+from motionlens.helpers.math import point_in_triangle
 
 cc = {
     "BLUE": "\033[94m",
@@ -166,44 +165,48 @@ def get_active_time_in_motion(path):
     return
 
 
-MATCH_CODE = "nyli2_qm1"
+if __name__ == "__main__":
+    from motionlens.io.robot import get_robot
+    from motionlens.io.plot import save_plot
 
-# Get the robot path
-path_dict = get_robot_path(MATCH_CODE)
-# Extract the team name and path from the dictionary
-TEAM_NAME, path = list(path_dict.items())[0]
+    MATCH_CODE = "nyli2_qm1"
 
-"""
-SCOUTING FUNCTIONS CALLS
-"""
+    # Get the robot path
+    path_dict = get_robot(MATCH_CODE)
+    # Extract the team name and path from the dictionary
+    TEAM_NAME, path = list(path_dict.items())[0]
 
-print("Calculating scouting data...")
+    """
+    SCOUTING FUNCTIONS CALLS
+    """
 
-for TEAM_NAME, path in path_dict.items():
-    # Global figure and axis
-    fig, ax = plt.subplots(figsize=(22, 12))
-    ax.imshow(mpimg.imread("./2024_field.png"), extent=[0, 54, 0, 27])
-    draw_paths(path, TEAM_NAME.upper())
+    print("Calculating scouting data...")
 
-    print("========================================")
+    for TEAM_NAME, path in path_dict.items():
+        # Global figure and axis
+        fig, ax = plt.subplots(figsize=(22, 12))
+        ax.imshow(mpimg.imread("../assets/2024_field.png"), extent=[0, 54, 0, 27])
+        draw_paths(path, TEAM_NAME.upper())
 
-    can_pass_under_stage = did_pass_under_stage(path)
-    top_speed, threshold = get_top_speed(path)
-    swerve_type_guesstimate, guesstimated_free_speed = guesstimate_swerve_type(top_speed)
+        print("========================================")
 
-    print(f"Here's the scouting data for {cc['FUCHSIA']}{TEAM_NAME.upper()}{cc['ENDC']}:")
-    print(f"- Can pass under stage: {cc['GREEN' if can_pass_under_stage else 'RED']}{can_pass_under_stage}{cc['ENDC']}")
-    print(f"- Filtered ({cc['GRAY']}<= {threshold}{cc['ENDC']}) top speed: {cc['CYAN']}{top_speed} ft/s{cc['ENDC']}")
-    if swerve_type_guesstimate < 0:
-        print(f"- {cc['YELLOW']}/!\\{cc['ENDC']} Swerve type guesstimate: {cc['YELLOW']}Speed too high, possible error{cc['ENDC']}")
-    print(f"- Swerve type guesstimate: {cc['YELLOW']}L{swerve_type_guesstimate}-like" + cc["ENDC"])
-    print(f"  - Guesstimated free speed: {cc['CYAN']}{guesstimated_free_speed} ft/s{cc['ENDC']}")
+        can_pass_under_stage = did_pass_under_stage(path)
+        top_speed, threshold = get_top_speed(path)
+        swerve_type_guesstimate, guesstimated_free_speed = guesstimate_swerve_type(top_speed)
 
-    # Show the plot
-    ax.set_title(f"AutoScout for {MATCH_CODE.upper()}")
-    ax.set_xlabel("x (ft)")
-    ax.set_ylabel("y (ft)")
+        print(f"Here's the scouting data for {cc['FUCHSIA']}{TEAM_NAME.upper()}{cc['ENDC']}:")
+        print(f"- Can pass under stage: {cc['GREEN' if can_pass_under_stage else 'RED']}{can_pass_under_stage}{cc['ENDC']}")
+        print(f"- Filtered ({cc['GRAY']}<= {threshold}{cc['ENDC']}) top speed: {cc['CYAN']}{top_speed} ft/s{cc['ENDC']}")
+        if swerve_type_guesstimate < 0:
+            print(f"- {cc['YELLOW']}/!\\{cc['ENDC']} Swerve type guesstimate: {cc['YELLOW']}Speed too high, possible error{cc['ENDC']}")
+        print(f"- Swerve type guesstimate: {cc['YELLOW']}L{swerve_type_guesstimate}-like" + cc["ENDC"])
+        print(f"  - Guesstimated free speed: {cc['CYAN']}{guesstimated_free_speed} ft/s{cc['ENDC']}")
 
-    savefig(f"scout-{TEAM_NAME}-{MATCH_CODE}", fig, "autoscout/" + TEAM_NAME)
-    plt.show()
-    plt.clf()
+        # Show the plot
+        ax.set_title(f"AutoScout for {MATCH_CODE.upper()}")
+        ax.set_xlabel("x (ft)")
+        ax.set_ylabel("y (ft)")
+
+        save_plot(f"scout-{TEAM_NAME}-{MATCH_CODE}", fig, "autoscout/" + TEAM_NAME)
+        plt.show()
+        plt.clf()
