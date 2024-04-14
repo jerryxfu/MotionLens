@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import image as mpimg
 
-from motionlens.helpers.math import point_in_triangle
+from motionlens.helpers.math import point_in_triangle, point_distance
 
 cc = {
     "BLUE": "\033[94m",
@@ -146,7 +146,7 @@ def guesstimate_swerve_type(top_speed):
         20.6  # L4
     ]
 
-    compensation_multiplier = 1  # TUNABLE: the higher the number, the higher the free speed
+    compensation_multiplier = 0.98  # TUNABLE: the higher the number, the higher the free speed
 
     # Calculate the free speed with the drag guesstimate
     guesstimated_free_speed = np.round(top_speed * compensation_multiplier, 2)
@@ -161,8 +161,28 @@ def guesstimate_swerve_type(top_speed):
     return swerve_type + 1, guesstimated_free_speed
 
 
-def get_active_time_in_motion(path):
-    return
+def get_time_in_motion(path, threshold=0.1):
+    """
+    Returns the total time (in seconds) that the robot is in motion based on the robot's path.
+    :arg path: A list of (x, y) points representing the robot's path.
+    :arg threshold: The minimum distance the robot has to move to be considered in motion.
+    """
+
+    # Initialize the counter
+    counter = 0
+
+    for i in range(len(path) - 1):
+        # Calculate the distance between two points using the dist function
+        distance = point_distance(path[i], path[i + 1])
+
+        # If the distance is greater than the threshold, increment the counter
+        if distance > threshold:
+            counter += 1
+
+    # Multiply the counter by the time interval to get the total active time
+    active_time = counter * 0.1
+
+    return active_time
 
 
 if __name__ == "__main__":
@@ -191,11 +211,13 @@ if __name__ == "__main__":
         print("========================================")
 
         can_pass_under_stage = did_pass_under_stage(path)
+        time_in_motion = get_time_in_motion(path)
         top_speed, threshold = get_top_speed(path)
         swerve_type_guesstimate, guesstimated_free_speed = guesstimate_swerve_type(top_speed)
 
         print(f"Here's the scouting data for {cc['FUCHSIA']}{TEAM_NAME.upper()}{cc['ENDC']}:")
         print(f"- Can pass under stage: {cc['GREEN' if can_pass_under_stage else 'RED']}{can_pass_under_stage}{cc['ENDC']}")
+        print(f"- Time in motion: {cc['CYAN']}{time_in_motion}s{cc['ENDC']}")
         print(f"- Filtered ({cc['GRAY']}<= {threshold}{cc['ENDC']}) top speed: {cc['CYAN']}{top_speed} ft/s{cc['ENDC']}")
         if swerve_type_guesstimate < 0:
             print(f"- {cc['YELLOW']}/!\\{cc['ENDC']} Swerve type guesstimate: {cc['YELLOW']}Speed too high, possible error{cc['ENDC']}")

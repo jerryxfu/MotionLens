@@ -1,3 +1,15 @@
+def point_distance(point1, point2):
+    """
+    Calculate the Euclidean distance between two points.
+    :param point1: A tuple representing the first point (x1, y1).
+    :param point2: A tuple representing the second point (x2, y2).
+    :return: The Euclidean distance between the two points.
+    """
+    x1, y1 = point1
+    x2, y2 = point2
+    return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+
+
 def direction(A, B, C):
     """
     Compute the direction of the turn formed by points A, B, and C.
